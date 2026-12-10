@@ -1,7 +1,7 @@
 import React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
-import { useCart } from "./CartContext";
+import { useCart, lineUnitCents, lineTotalCents } from "./CartContext";
 import { SquareCheckout } from "./SquareCheckout";
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -40,19 +40,27 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             <div className="space-y-4">
               {items.length === 0 && !didPay && <p className="font-body text-sm text-white/40">Your cart is empty.</p>}
 
-              {items.map((it) => (
-                <div key={it.id} className="flex items-center justify-between py-3 border-b border-white/[0.04]">
-                  <div>
-                    <div className="font-display text-sm text-white">{it.name}</div>
-                    <div className="font-body text-xs text-white/45">
-                      {it.category} · {it.size}
+              {items.map((it) => {
+                const unit = lineUnitCents(it);
+                return (
+                <div key={it.id} className="flex items-start gap-3 py-3 border-b border-white/[0.04]">
+                  {it.image && (
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-white/[0.08] bg-white/[0.035]">
+                      <img src={it.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                     </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="font-display text-sm text-white leading-snug">{it.name}</div>
+                    <div className="font-body text-xs text-white/45">
+                      {[it.color, it.category === "Adult" ? "Adults" : "Kids", it.size].filter(Boolean).join(" · ")}
+                    </div>
+                    <div className="font-body text-[11px] text-white/35 mt-0.5">${(unit / 100).toFixed(2)} each</div>
                     <div className="mt-2 flex items-center gap-2">
-                      <button onClick={() => updateItemQuantity(it.id, it.quantity - 1)} className="w-8 h-8 rounded-sm bg-white/5 text-white">
+                      <button aria-label={`Decrease quantity of ${it.name}`} onClick={() => updateItemQuantity(it.id, it.quantity - 1)} className="w-8 h-8 rounded-sm bg-white/5 text-white">
                         -
                       </button>
-                      <div className="font-body text-sm text-white/80">{it.quantity}</div>
-                      <button onClick={() => updateItemQuantity(it.id, it.quantity + 1)} className="w-8 h-8 rounded-sm bg-white/5 text-white">
+                      <div className="font-body text-sm text-white/80 min-w-[1.25rem] text-center" aria-live="polite">{it.quantity}</div>
+                      <button aria-label={`Increase quantity of ${it.name}`} onClick={() => updateItemQuantity(it.id, it.quantity + 1)} disabled={it.quantity >= 99} className="w-8 h-8 rounded-sm bg-white/5 text-white disabled:opacity-40">
                         +
                       </button>
                       <button onClick={() => removeItem(it.id)} className="ml-3 font-body text-xs text-red-400">
@@ -60,16 +68,17 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       </button>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-display text-sm text-white">${(it.price * it.quantity).toFixed(2)}</div>
+                  <div className="text-right shrink-0">
+                    <div className="font-display text-sm text-white">${(lineTotalCents(it) / 100).toFixed(2)}</div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="mt-6">
               <div className="flex items-center justify-between mb-4">
-                <div className="font-body text-sm text-white/60">Total</div>
+                <div className="font-body text-sm text-white/60">Subtotal</div>
                 <div className="font-display font-bold text-lg text-white">${amount.toFixed(2)}</div>
               </div>
 
@@ -98,10 +107,11 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   createPaymentEndpoint="/api/payments/create"
                   buttonLabel={amount > 0 ? `Pay $${amount.toFixed(2)}` : "Checkout with Square"}
                   orderItems={items.map((i) => ({
-                    name: i.name,
+                    productId: i.productId,
+                    name: i.color && !i.name.includes(i.color) ? `${i.name} (${i.color})` : i.name,
                     category: i.category,
                     size: i.size,
-                    price: i.price,
+                    price: lineUnitCents(i) / 100,
                     quantity: i.quantity,
                   }))}
                   orderReference={orderRef}

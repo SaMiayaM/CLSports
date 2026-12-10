@@ -16,6 +16,7 @@ import { CartDrawer } from "@/app/components/payments/CartDrawer";
 import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import InstagramGallery from "@/app/components/InstagramGallery";
 import { SquareCheckout } from "@/app/components/payments/SquareCheckout";
+import { HavingRWayCollection, HOODIE_CARD_COUNT } from "@/app/shop/HavingRWayCollection";
 
 // ─── Coach video imports ──────────────────────────────────────────────────────
 import coachVideo  from "@/imports/coachd__1_.mp4?url";
@@ -1583,13 +1584,16 @@ function ProductFlipCard({ product, index, viewMode }: {
 // ══════════════════════════════════════════════════════════════════════════════
 function ShopPage() {
   const { go } = useNav();
-  const [activeTab, setActiveTab] = useState<"all" | "tee" | "tank">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "tee" | "tank" | "hoodie">("all");
   const [viewMode, setViewMode]   = useState<"studio" | "court">("studio");
   const filtered = activeTab === "all" ? PRODUCTS : PRODUCTS.filter(p => p.type.toLowerCase() === activeTab);
-  const tabs: { key: "all" | "tee" | "tank"; label: string; count: number }[] = [
-    { key: "all",  label: "All Gear", count: PRODUCTS.length },
-    { key: "tee",  label: "Tees",     count: PRODUCTS.filter(p => p.type === "Tee").length },
-    { key: "tank", label: "Tanks",    count: PRODUCTS.filter(p => p.type === "Tank").length },
+  // Hoodies always appear on the Hoodies tab, and alongside all gear in the On Court view
+  const showHoodies = activeTab === "hoodie" || (activeTab === "all" && viewMode === "court");
+  const tabs: { key: "all" | "tee" | "tank" | "hoodie"; label: string; count: number; isNew?: boolean }[] = [
+    { key: "all",    label: "All Gear", count: PRODUCTS.length + (viewMode === "court" ? HOODIE_CARD_COUNT : 0) },
+    { key: "tee",    label: "Tees",     count: PRODUCTS.filter(p => p.type === "Tee").length },
+    { key: "tank",   label: "Tanks",    count: PRODUCTS.filter(p => p.type === "Tank").length },
+    { key: "hoodie", label: "Hoodies",  count: HOODIE_CARD_COUNT, isNew: true },
   ];
 
   return (
@@ -1620,6 +1624,9 @@ function ShopPage() {
                 )}
                 <span className="relative z-10">{t.label}</span>
                 <span className={`relative z-10 ml-2 font-body text-[10px] ${activeTab === t.key ? "text-white/70" : "text-white/28"}`}>({t.count})</span>
+                {t.isNew && activeTab !== t.key && (
+                  <span className="relative z-10 ml-2 rounded-sm bg-red-600 px-1.5 py-0.5 font-display text-[8px] font-bold tracking-widest text-white align-middle">NEW</span>
+                )}
               </motion.button>
             ))}
           </div>
@@ -1638,6 +1645,17 @@ function ShopPage() {
         </div>
       </div>
 
+      {/* Having R Way hoodie collection — Hoodies tab, plus All Gear in the On Court view */}
+      <AnimatePresence initial={false}>
+        {showHoodies && (
+          <motion.div key="hrw-collection" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+            <HavingRWayCollection/>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {activeTab !== "hoodie" && (
       <section className="max-w-6xl mx-auto px-5 sm:px-8 py-16">
         <AnimatePresence mode="wait">
           <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
@@ -1663,6 +1681,7 @@ function ShopPage() {
           </p>
         </Reveal>
       </section>
+      )}
 
       <div className="border-y border-white/[0.055] bg-[#060606]">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row items-center justify-between gap-3">
