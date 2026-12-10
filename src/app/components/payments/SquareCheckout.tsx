@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import * as Square from "@square/web-sdk";
+import { unitPriceCents } from "@/app/shop/catalog";
 
 type SquareCheckoutProps = {
   applicationId: string;
@@ -12,7 +13,7 @@ type SquareCheckoutProps = {
   className?: string;
   onSuccess?: (result: unknown) => void;
   onError?: (error: Error) => void;
-  orderItems?: Array<{ name: string; category: string; size: string; price: number; quantity: number }>;
+  orderItems?: Array<{ productId?: string; name: string; category: string; size: string; price: number; quantity: number }>;
   orderReference?: string;
 };
 
@@ -86,8 +87,7 @@ export function SquareCheckout({
 
   const serverCurrency = "USD";
   const serverAmount = (orderItems ?? []).reduce((total, item) => {
-    const unitPriceCents = item.category === "Kids" ? 2500 : 3500;
-    return total + unitPriceCents * item.quantity;
+    return total + unitPriceCents(item.productId, item.category) * item.quantity;
   }, 0) / 100;
   const tokenizationAmount = serverAmount.toFixed(2);
 

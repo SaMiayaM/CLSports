@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from "react";
+import { unitPriceCents } from "@/app/shop/catalog";
 
 export type CartItem = {
   id: string; // unique id for line item
@@ -9,10 +10,20 @@ export type CartItem = {
   price: number; // in dollars
   quantity: number;
   image?: string;
+  color?: string;
 };
 
-export function priceForCategory(category: CartItem["category"]): number {
-  return category === "Kids" ? 25 : 35;
+export function priceForCategory(category: CartItem["category"], productId?: string): number {
+  return unitPriceCents(productId, category) / 100;
+}
+
+/** Authoritative unit price (cents) for a cart line — always recomputed from the catalog. */
+export function lineUnitCents(item: Pick<CartItem, "productId" | "category">): number {
+  return unitPriceCents(item.productId, item.category);
+}
+
+export function lineTotalCents(item: Pick<CartItem, "productId" | "category" | "quantity">): number {
+  return lineUnitCents(item) * item.quantity;
 }
 
 type CartContextValue = {
@@ -30,7 +41,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const raw = localStorage.getItem("cl-cart");
-      return raw ? JSON.parse(raw) as CartItem[] : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed)
+        ? (parsed as CartItem[]).filter((i) => i && typeof i.id === "string" && Number.isInteger(i.quantity) && i.quantity > 0)
+        : [];
     } catch {
       return [];
     }
@@ -48,14 +62,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   function addItem(payload: Omit<CartItem, "id" | "quantity"> & { quantity?: number }) {
     const addQty = payload.quantity ?? 1;
     setItems((cur) => {
-      const foundIndex = cur.findIndex(i => i.productId === payload.productId && i.category === payload.category && i.size === payload.size && i.name === payload.name);
+      const foundIndex = cur.findIndex(i => i.productId === payload.productId && i.category === payload.category && i.size === payload.size && i.name === payload.name && i.color === payload.color);
       if (foundIndex >= 0) {
         const next = [...cur];
-        next[foundIndex] = { ...next[foundIndex], quantity: next[foundIndex].quantity + addQty };
+        next[foundIndex] = { ...next[foundIndex], quantity: Math.min(99, next[foundIndex].quantity + addQty) };
         return next;
       }
       const id = `${payload.productId ?? payload.name}:${payload.category}:${payload.size}:${Date.now()}`;
-      return [...cur, { id, quantity: addQty, ...payload }];
+      return [...cur, { ...payload, id, quantity: Math.min(99, addQty) }];
     });
   }
 
@@ -66,7 +80,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   function updateItemQuantity(id: string, nextQty: number) {
     setItems((cur) => {
       if (nextQty <= 0) return cur.filter(i => i.id !== id);
-      return cur.map(i => i.id === id ? { ...i, quantity: nextQty } : i);
+      return cur.map(i => i.id === id ? { ...i, quantity: Math.min(99, nextQty) } : i);
     });
   }
 
@@ -75,7 +89,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }
 
   function total() {
-    return items.reduce((s, it) => s + priceForCategory(it.category) * it.quantity, 0);
+    return items.reduce((s, it) => s + lineTotalCents(it), 0) / 100;
   }
 
   return (
