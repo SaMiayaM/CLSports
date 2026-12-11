@@ -5,7 +5,7 @@
  * Prices, sizes and inventory live in the shared catalog (src/app/shop/catalog.ts)
  * so the storefront and the server always agree.
  */
-import { unitPriceCents, isHoodie, isPurchasableHoodieSize, type AgeGroup } from "../../src/app/shop/catalog.js";
+import { unitPriceCents, isHoodie, isRetiredProduct, isPurchasableHoodieSize, type AgeGroup } from "../../src/app/shop/catalog.js";
 
 export type OrderItemInput = {
   name?: string;
@@ -42,6 +42,9 @@ export function validateOrderItems(orderItems: unknown): { valid: true; items: O
       return { valid: false, error: `orderItems[${idx}].size invalid` };
     }
     const productId = typeof it.productId === "string" ? it.productId.slice(0, 100) : undefined;
+    if (isRetiredProduct(productId)) {
+      return { valid: false, error: `orderItems[${idx}] is no longer available` };
+    }
     // Hoodies require a valid, in-stock size for the selected age group
     if (isHoodie(productId) && !isPurchasableHoodieSize(productId!, category as AgeGroup, it.size)) {
       return { valid: false, error: `orderItems[${idx}].size is not available` };
