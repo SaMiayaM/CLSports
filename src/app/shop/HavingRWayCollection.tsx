@@ -11,8 +11,6 @@ import {
 // ─── Optimised product imagery (transparent WebP + PNG fallback, 900×900) ────
 import gotGameWebp        from "@/imports/having-r-way/santas-got-game-black.webp";
 import gotGamePng         from "@/imports/having-r-way/santas-got-game-black.png";
-import santaCreamWebp     from "@/imports/having-r-way/hrw-santa-slam-cream.webp";
-import santaCreamPng      from "@/imports/having-r-way/hrw-santa-slam-cream.png";
 import signatureWebp      from "@/imports/having-r-way/hrw-signature-black.webp";
 import signaturePng       from "@/imports/having-r-way/hrw-signature-black.png";
 import classicRWebp       from "@/imports/having-r-way/hrw-classic-r-black.webp";
@@ -20,7 +18,6 @@ import classicRPng        from "@/imports/having-r-way/hrw-classic-r-black.png";
 
 const IMAGES: Record<string, { webp: string; png: string }> = {
   "santas-got-game-black": { webp: gotGameWebp,  png: gotGamePng },
-  "hrw-santa-slam-cream": { webp: santaCreamWebp, png: santaCreamPng },
   "hrw-signature-black":  { webp: signatureWebp,  png: signaturePng },
   "hrw-classic-r-black":  { webp: classicRWebp,   png: classicRPng },
 };
@@ -28,7 +25,6 @@ const IMAGES: Record<string, { webp: string; png: string }> = {
 /** One card per hoodie style. */
 const FEATURED: { styleId: string; productId: string }[] = [
   { styleId: "santas-got-game", productId: "santas-got-game-black" },
-  { styleId: "santa-slam",      productId: "hrw-santa-slam-cream" },
   { styleId: "signature",  productId: "hrw-signature-black" },
   { styleId: "classic-r",  productId: "hrw-classic-r-black" },
 ];
@@ -248,7 +244,7 @@ export function HavingRWayCollection() {
           </p>
         </motion.header>
 
-        <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4 lg:gap-6">
+        <div className="mx-auto grid max-w-md grid-cols-1 gap-y-12 sm:max-w-none sm:grid-cols-3 sm:gap-x-4 sm:gap-y-10 lg:gap-x-8">
           {FEATURED.map((f, i) => {
             const style = HOODIE_STYLES.find((s) => s.styleId === f.styleId)!;
             return <HoodieCard key={f.productId} style={style} initialProductId={f.productId} index={i} />;

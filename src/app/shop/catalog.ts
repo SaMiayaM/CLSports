@@ -80,15 +80,6 @@ export const HOODIE_STYLES: HoodieStyle[] = [
     ],
   },
   {
-    styleId: "santa-slam",
-    name: "Having R Way — Santa Slam Hoodie",
-    description: "Santa basketball slam-dunk graphic.",
-    badge: "Holiday Edition",
-    variants: [
-      { productId: "hrw-santa-slam-cream", color: "Cream", swatch: "#eee4cf" },
-    ],
-  },
-  {
     styleId: "signature",
     name: "Having R Way — Signature Hoodie",
     description: "Distressed Having R Way typography with the red R logo.",
@@ -107,13 +98,18 @@ export const HOODIE_STYLES: HoodieStyle[] = [
 ];
 
 /** Product ids no longer sold — dropped from saved carts so they can't reach checkout. */
-export const RETIRED_PRODUCT_IDS = new Set<string>(["hrw-santa-slam-black"]);
+export const RETIRED_PRODUCT_IDS = new Set<string>(["hrw-santa-slam-black", "hrw-santa-slam-cream"]);
 
 const HOODIE_VARIANT_INDEX: Record<string, { style: HoodieStyle; variant: HoodieVariant }> = {};
 for (const style of HOODIE_STYLES) {
   for (const variant of style.variants) {
     HOODIE_VARIANT_INDEX[variant.productId] = { style, variant };
   }
+}
+
+/** True when a product id has been retired and must not be sold. */
+export function isRetiredProduct(productId: string | undefined): boolean {
+  return !!productId && RETIRED_PRODUCT_IDS.has(productId);
 }
 
 export function findHoodieVariant(productId: string | undefined) {
