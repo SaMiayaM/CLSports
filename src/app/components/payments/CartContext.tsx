@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from "react";
-import { unitPriceCents } from "@/app/shop/catalog";
+import { unitPriceCents, RETIRED_PRODUCT_IDS } from "@/app/shop/catalog";
 
 export type CartItem = {
   id: string; // unique id for line item
@@ -43,7 +43,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem("cl-cart");
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed)
-        ? (parsed as CartItem[]).filter((i) => i && typeof i.id === "string" && Number.isInteger(i.quantity) && i.quantity > 0)
+        ? (parsed as CartItem[]).filter((i) => i && typeof i.id === "string" && Number.isInteger(i.quantity) && i.quantity > 0 && !(i.productId && RETIRED_PRODUCT_IDS.has(i.productId)))
         : [];
     } catch {
       return [];
