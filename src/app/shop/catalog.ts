@@ -61,6 +61,8 @@ export type HoodieVariant = {
 export type HoodieStyle = {
   styleId: string;
   name: string;
+  /** Brand line shown above the product name (defaults to "Having R Way") */
+  brand?: string;
   description: string;
   badge?: string;
   variants: HoodieVariant[];
@@ -68,12 +70,21 @@ export type HoodieStyle = {
 
 export const HOODIE_STYLES: HoodieStyle[] = [
   {
+    styleId: "santas-got-game",
+    name: "Santa’s Got Game Hoodie",
+    brand: "Liferz Athletics × CL Sports Club",
+    description: "Santa is bringing the heat this holiday season. Featuring an exclusive slam-dunk graphic, signature Liferz Athletics jersey, and bold streetwear-inspired artwork. Celebrate the holidays on and off the court.",
+    badge: "Holiday Edition",
+    variants: [
+      { productId: "santas-got-game-black", color: "Black", swatch: "#0b0b0b" },
+    ],
+  },
+  {
     styleId: "santa-slam",
     name: "Having R Way — Santa Slam Hoodie",
     description: "Santa basketball slam-dunk graphic.",
     badge: "Holiday Edition",
     variants: [
-      { productId: "hrw-santa-slam-black", color: "Black", swatch: "#0b0b0b" },
       { productId: "hrw-santa-slam-cream", color: "Cream", swatch: "#eee4cf" },
     ],
   },
@@ -94,6 +105,9 @@ export const HOODIE_STYLES: HoodieStyle[] = [
     ],
   },
 ];
+
+/** Product ids no longer sold — dropped from saved carts so they can't reach checkout. */
+export const RETIRED_PRODUCT_IDS = new Set<string>(["hrw-santa-slam-black"]);
 
 const HOODIE_VARIANT_INDEX: Record<string, { style: HoodieStyle; variant: HoodieVariant }> = {};
 for (const style of HOODIE_STYLES) {

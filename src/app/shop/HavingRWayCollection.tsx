@@ -9,8 +9,8 @@ import {
 } from "./catalog";
 
 // ─── Optimised product imagery (transparent WebP + PNG fallback, 900×900) ────
-import santaBlackWebp     from "@/imports/having-r-way/hrw-santa-slam-black.webp";
-import santaBlackPng      from "@/imports/having-r-way/hrw-santa-slam-black.png";
+import gotGameWebp        from "@/imports/having-r-way/santas-got-game-black.webp";
+import gotGamePng         from "@/imports/having-r-way/santas-got-game-black.png";
 import santaCreamWebp     from "@/imports/having-r-way/hrw-santa-slam-cream.webp";
 import santaCreamPng      from "@/imports/having-r-way/hrw-santa-slam-cream.png";
 import signatureWebp      from "@/imports/having-r-way/hrw-signature-black.webp";
@@ -19,15 +19,16 @@ import classicRWebp       from "@/imports/having-r-way/hrw-classic-r-black.webp"
 import classicRPng        from "@/imports/having-r-way/hrw-classic-r-black.png";
 
 const IMAGES: Record<string, { webp: string; png: string }> = {
-  "hrw-santa-slam-black": { webp: santaBlackWebp, png: santaBlackPng },
+  "santas-got-game-black": { webp: gotGameWebp,  png: gotGamePng },
   "hrw-santa-slam-cream": { webp: santaCreamWebp, png: santaCreamPng },
   "hrw-signature-black":  { webp: signatureWebp,  png: signaturePng },
   "hrw-classic-r-black":  { webp: classicRWebp,   png: classicRPng },
 };
 
-/** One card per hoodie style — Santa Slam switches between Black and Cream via its colour swatches. */
+/** One card per hoodie style. */
 const FEATURED: { styleId: string; productId: string }[] = [
-  { styleId: "santa-slam", productId: "hrw-santa-slam-black" },
+  { styleId: "santas-got-game", productId: "santas-got-game-black" },
+  { styleId: "santa-slam",      productId: "hrw-santa-slam-cream" },
   { styleId: "signature",  productId: "hrw-signature-black" },
   { styleId: "classic-r",  productId: "hrw-classic-r-black" },
 ];
@@ -117,7 +118,7 @@ function HoodieCard({ style, initialProductId, index }: {
       {/* Details */}
       <div className="pt-4 pb-1 flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-2 mb-1 min-w-0">
-          <span className="font-display text-[9px] tracking-[0.2em] text-orange-500 uppercase truncate">Having R Way</span>
+          <span className="font-display text-[9px] tracking-[0.2em] text-orange-500 uppercase leading-tight">{style.brand ?? "Having R Way"}</span>
           <span className="w-1 h-1 rounded-full bg-white/20 shrink-0"/>
           <span className="font-display text-[9px] tracking-[0.18em] text-white/40 uppercase">{variant.color}</span>
         </div>
@@ -247,7 +248,7 @@ export function HavingRWayCollection() {
           </p>
         </motion.header>
 
-        <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-3 lg:gap-8">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4 lg:gap-6">
           {FEATURED.map((f, i) => {
             const style = HOODIE_STYLES.find((s) => s.styleId === f.styleId)!;
             return <HoodieCard key={f.productId} style={style} initialProductId={f.productId} index={i} />;
